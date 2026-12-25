@@ -41,7 +41,9 @@ export default class DiscordMessageSenderPlugin extends Plugin {
       callback: () => this.syncDiscordMessages(),
     });
     if (this.settings.enableAutoSyncOnStartup) {
-      this.syncDiscordMessages().catch(console.error);
+      this.app.workspace.onLayoutReady(() => {
+        this.syncDiscordMessages().catch(console.error);
+      });
     }
     this.addSettingTab(new DiscordMessageSenderSettingTab(this.app, this));
   }

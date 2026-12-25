@@ -53,5 +53,13 @@ async function ensureDir(vault: Vault, path: string): Promise<void> {
   if (parent) {
     await ensureDir(vault, parent);
   }
-  await vault.createFolder(path);
+  try {
+    await vault.createFolder(path);
+  } catch (error) {
+    // The folder may already exist on disk before the vault index has seen it.
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/already exists/i.test(message)) {
+      throw error;
+    }
+  }
 }
